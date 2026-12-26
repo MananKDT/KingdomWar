@@ -51,10 +51,11 @@ jobs:
 
       - name: Install Gradle Android build template
         run: |
-          godot --headless --editor --path . --install-android-build-template --quit --verbose 2>&1 | tee install-android-template.log
-          echo "=== Installed project Android template ==="
-          find android -maxdepth 4 -type f | head -80
-          test -d android/build
+          mkdir -p android/build
+          unzip -q "$HOME/.local/share/godot/export_templates/4.3.stable/android_source.zip" -d android/build
+          echo "=== Installed Android Gradle project ==="
+          find android/build -maxdepth 3 -type f | head -80
+          test -f android/build/build.gradle
 
       - name: Export Android APK
         run: |
