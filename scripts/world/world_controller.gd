@@ -70,7 +70,7 @@ func _create_island() -> void:
 
 	# Raised green central plateau and gentle rolling hills.
 	for i in range(24):
-		var hill := _make_primitive(Mesh.PRIMITIVE_SPHERE, Vector3(rng.randf_range(-39, 39), rng.randf_range(0.1, 1.0), rng.randf_range(-39, 39)), Vector3(rng.randf_range(5, 12), rng.randf_range(0.7, 2.2), rng.randf_range(5, 12)), Color(0.25 + rng.randf() * 0.08, 0.43 + rng.randf() * 0.08, 0.19, 1))
+		var hill := _make_primitive("sphere", Vector3(rng.randf_range(-39, 39), rng.randf_range(0.1, 1.0), rng.randf_range(-39, 39)), Vector3(rng.randf_range(5, 12), rng.randf_range(0.7, 2.2), rng.randf_range(5, 12)), Color(0.25 + rng.randf() * 0.08, 0.43 + rng.randf() * 0.08, 0.19, 1))
 		add_child(hill)
 
 func _create_water() -> void:
@@ -88,7 +88,7 @@ func _create_paths() -> void:
 	_add_path(Vector3(-38, 0.015, 5), Vector3(76, 0.08, 5), Color(0.43, 0.34, 0.22))
 	_add_path(Vector3(0, 0.025, -38), Vector3(5, 0.09, 76), Color(0.47, 0.39, 0.27))
 	for i in range(90):
-		var stone := _make_primitive(Mesh.PRIMITIVE_BOX, Vector3(rng.randf_range(-4, 4), 0.08, rng.randf_range(-4, 4)), Vector3(rng.randf_range(0.35, 0.8), 0.12, rng.randf_range(0.35, 0.8)), Color(0.48, 0.49, 0.43))
+		var stone := _make_primitive("box", Vector3(rng.randf_range(-4, 4), 0.08, rng.randf_range(-4, 4)), Vector3(rng.randf_range(0.35, 0.8), 0.12, rng.randf_range(0.35, 0.8)), Color(0.48, 0.49, 0.43))
 		stone.position.x += signf(stone.position.x) * 5.0
 		add_child(stone)
 
@@ -112,23 +112,23 @@ func _create_vegetation() -> void:
 			continue
 		var tree := Node3D.new()
 		tree.position = Vector3(x, 0, z)
-		var trunk := _make_primitive(Mesh.PRIMITIVE_CYLINDER, Vector3(0, 1.0, 0), Vector3(0.32, 2.0, 0.32), Color(0.28, 0.17, 0.09))
-		var crown := _make_primitive(Mesh.PRIMITIVE_SPHERE, Vector3(0, 2.8, 0), Vector3(rng.randf_range(1.2, 1.8), rng.randf_range(1.5, 2.1), rng.randf_range(1.2, 1.8)), Color(0.12 + rng.randf() * 0.08, 0.31 + rng.randf() * 0.12, 0.12))
+		var trunk := _make_primitive("cylinder", Vector3(0, 1.0, 0), Vector3(0.32, 2.0, 0.32), Color(0.28, 0.17, 0.09))
+		var crown := _make_primitive("sphere", Vector3(0, 2.8, 0), Vector3(rng.randf_range(1.2, 1.8), rng.randf_range(1.5, 2.1), rng.randf_range(1.2, 1.8)), Color(0.12 + rng.randf() * 0.08, 0.31 + rng.randf() * 0.12, 0.12))
 		tree.add_child(trunk)
 		tree.add_child(crown)
 		add_child(tree)
 	for i in range(180):
-		var rock := _make_primitive(Mesh.PRIMITIVE_SPHERE, Vector3(rng.randf_range(-48, 48), 0.25, rng.randf_range(-48, 48)), Vector3(rng.randf_range(0.25, 0.9), rng.randf_range(0.2, 0.7), rng.randf_range(0.25, 0.9)), Color(0.35, 0.38, 0.34))
+		var rock := _make_primitive("sphere", Vector3(rng.randf_range(-48, 48), 0.25, rng.randf_range(-48, 48)), Vector3(rng.randf_range(0.25, 0.9), rng.randf_range(0.2, 0.7), rng.randf_range(0.25, 0.9)), Color(0.35, 0.38, 0.34))
 		add_child(rock)
 	for i in range(260):
-		var bush := _make_primitive(Mesh.PRIMITIVE_SPHERE, Vector3(rng.randf_range(-47, 47), 0.25, rng.randf_range(-47, 47)), Vector3(0.45, 0.35, 0.45), Color(0.16, 0.34, 0.12))
+		var bush := _make_primitive("sphere", Vector3(rng.randf_range(-47, 47), 0.25, rng.randf_range(-47, 47)), Vector3(0.45, 0.35, 0.45), Color(0.16, 0.34, 0.12))
 		add_child(bush)
 
 func _create_mountains() -> void:
 	for i in range(32):
 		var angle := TAU * float(i) / 32.0
 		var radius := rng.randf_range(56, 68)
-		var mountain := _make_primitive(Mesh.PRIMITIVE_CONE, Vector3(cos(angle) * radius, rng.randf_range(5, 10), sin(angle) * radius), Vector3(rng.randf_range(8, 13), rng.randf_range(12, 23), rng.randf_range(8, 13)), Color(0.29, 0.34, 0.34))
+		var mountain := _make_primitive("cone", Vector3(cos(angle) * radius, rng.randf_range(5, 10), sin(angle) * radius), Vector3(rng.randf_range(8, 13), rng.randf_range(12, 23), rng.randf_range(8, 13)), Color(0.29, 0.34, 0.34))
 		add_child(mountain)
 
 func _create_selection_marker() -> void:
@@ -171,8 +171,7 @@ func _create_ambient_particles() -> void:
 	add_child(particles)
 
 func _build_camera() -> void:
-	camera = Camera3D.new()
-	camera.set_script(CAMERA_SCRIPT)
+	camera = CAMERA_SCRIPT.new()
 	camera.name = "StrategyCamera"
 	camera.position = Vector3(0, 30, 30)
 	camera.current = true
@@ -213,16 +212,19 @@ func _on_ground_tapped(screen_position: Vector2) -> void:
 	selection_marker.visible = true
 	coordinate_label.text = "Selected: X %.1f   Z %.1f" % [point.x, point.z]
 
-func _make_primitive(kind: int, pos: Vector3, scale_value: Vector3, color: Color) -> MeshInstance3D:
+func _make_primitive(kind: String, pos: Vector3, scale_value: Vector3, color: Color) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	var mesh: PrimitiveMesh
 	match kind:
-		Mesh.PRIMITIVE_BOX:
+		"box":
 			mesh = BoxMesh.new()
-		Mesh.PRIMITIVE_CYLINDER:
+		"cylinder":
 			mesh = CylinderMesh.new()
-		Mesh.PRIMITIVE_CONE:
-			mesh = PrismMesh.new()
+		"cone":
+			var cone := CylinderMesh.new()
+			cone.top_radius = 0.05
+			cone.bottom_radius = 0.5
+			mesh = cone
 		_:
 			mesh = SphereMesh.new()
 	instance.mesh = mesh
