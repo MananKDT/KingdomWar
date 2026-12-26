@@ -32,7 +32,7 @@ jobs:
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           test -x "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses
+          yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
@@ -45,14 +45,20 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
+          echo "=== Godot Android templates ==="
+          ls -lah "$HOME/.local/share/godot/export_templates/4.3.stable" || true
+          echo "=== Android SDK packages ==="
+          ls -lah "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platform-tools"
 
       - name: Import project
-        run: godot --headless --editor --path . --quit
+        run: |
+          godot --headless --editor --path . --quit --verbose 2>&1 | tee build-import.log
 
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/KingdomWar.apk
+          godot --headless --path . --export-debug "Android" build/KingdomWar.apk --verbose 2>&1 | tee build-export.log
+          test -s build/KingdomWar.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
