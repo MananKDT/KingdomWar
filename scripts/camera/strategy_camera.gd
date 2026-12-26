@@ -9,6 +9,9 @@ class_name StrategyCamera
 @export var smoothing: float = 9.0
 
 var _target := Vector3.ZERO
+var _yaw := 0.0
+var _last_two_finger_midpoint := Vector2.ZERO
+var _last_two_finger_angle := 0.0
 var _desired_height := 30.0
 var _touches: Dictionary = {}
 var _last_pinch_distance := 0.0
@@ -32,9 +35,8 @@ func _process(delta: float) -> void:
 	look_at(Vector3(_target.x, 0.0, _target.z), Vector3.UP)
 
 func _camera_position() -> Vector3:
-	var yaw := rotation.y
 	var distance := _desired_height * 1.12
-	return _target + Vector3(sin(yaw) * distance, _desired_height, cos(yaw) * distance)
+	return _target + Vector3(sin(_yaw) * distance, _desired_height, cos(_yaw) * distance)
 
 func _apply_camera_pose() -> void:
 	global_position = _camera_position()
@@ -51,6 +53,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_dragging = false
 			elif _touches.size() == 2:
 				_last_pinch_distance = _touch_distance()
+				_last_two_finger_midpoint = _touch_midpoint()
+				_last_two_finger_angle = _touch_angle()
 				_dragging = true
 		else:
 			if _touches.has(event.index):
@@ -71,9 +75,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				_pan(delta)
 		elif _touches.size() >= 2:
 			var distance := _touch_distance()
+			var midpoint := _touch_midpoint()
+			var angle := _touch_angle()
 			if _last_pinch_distance > 0.0:
 				_desired_height = clampf(_desired_height * (_last_pinch_distance / maxf(distance, 1.0)), min_height, max_height)
+			_pan(midpoint - _last_two_finger_midpoint)
+			_yaw += wrapf(angle - _last_two_finger_angle, -PI, PI)
 			_last_pinch_distance = distance
+			_last_two_finger_midpoint = midpoint
+			_last_two_finger_angle = angle
 			_dragging = true
 	elif event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -95,9 +105,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pan(event.relative)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_Q:
-			rotate_y(0.12)
+			_yaw += 0.12
 		elif event.keycode == KEY_E:
-			rotate_y(-0.12)
+			_yaw -= 0.12
 
 func _pan(screen_delta: Vector2) -> void:
 	var scale := _desired_height * move_speed
@@ -114,6 +124,18 @@ func _touch_distance() -> float:
 	if keys.size() < 2:
 		return 0.0
 	return Vector2(_touches[keys[0]]).distance_to(Vector2(_touches[keys[1]]))
+
+func _touch_midpoint() -> Vector2:
+	var keys := _touches.keys()
+	if keys.size() < 2:
+		return Vector2.ZERO
+	return (Vector2(_touches[keys[0]]) + Vector2(_touches[keys[1]])) * 0.5
+
+func _touch_angle() -> float:
+	var keys := _touches.keys()
+	if keys.size() < 2:
+		return 0.0
+	return (Vector2(_touches[keys[1]]) - Vector2(_touches[keys[0]])).angle()
 
 func select_zoom(value: float) -> void:
 	_desired_height = clampf(value, min_height, max_height)
