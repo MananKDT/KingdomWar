@@ -33,7 +33,7 @@ jobs:
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses || true
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
       - name: Configure Godot Android export paths
@@ -53,8 +53,6 @@ jobs:
         run: |
           mkdir -p android/build
           unzip -q "$HOME/.local/share/godot/export_templates/4.3.stable/android_source.zip" -d android/build
-          echo "=== Installed Android Gradle project ==="
-          find android/build -maxdepth 3 -type f | head -80
           test -f android/build/build.gradle
 
       - name: Export Android APK
