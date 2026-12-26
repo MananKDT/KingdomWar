@@ -69,10 +69,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _touches.has(event.index):
 			_touches[event.index] = event.position
 		if _touches.size() == 1:
-			var delta := event.relative
-			if delta.length() > 1.0:
+			var drag_delta: Vector2 = event.relative
+			if drag_delta.length() > 1.0:
 				_dragging = true
-				_pan(delta)
+				_pan(drag_delta)
 		elif _touches.size() >= 2:
 			var distance := _touch_distance()
 			var midpoint := _touch_midpoint()
@@ -95,6 +95,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				if not _dragging and _press_position.distance_to(event.position) < 8.0:
 					ground_tapped.emit(event.position)
+				_dragging = false
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
 			_desired_height = clampf(_desired_height * 0.9, min_height, max_height)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
