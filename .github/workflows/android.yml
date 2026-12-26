@@ -54,10 +54,10 @@ jobs:
         run: |
           godot --headless --editor --path . --quit --verbose 2>&1 | tee build-import.log
 
-      - name: Export Android APK
+      - name: Install Gradle Android template and export APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/KingdomWar.apk --verbose 2>&1 | tee build-export.log
+          godot --headless --path . --install-android-build-template --export-debug "Android" build/KingdomWar.apk --verbose 2>&1 | tee build-export.log
           test -s build/KingdomWar.apk
 
       - name: Upload APK
